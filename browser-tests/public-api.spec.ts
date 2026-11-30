@@ -892,6 +892,35 @@ test.describe("region framing", () => {
     }
 });
 
+test("uses the cursor as the double-click zoom anchor in an offset viewer", async ({page}) => {
+    const results = await page.evaluate(() => {
+        document.getElementById("diva-wrapper")!.style.transform = "translate(240px, 96px)";
+        const viewer = (document.getElementById("main-viewer") as any).viewer;
+        const viewport = viewer.viewport;
+        const bounds = viewer.container.getBoundingClientRect();
+        const clientX = Math.round(bounds.left + bounds.width * 0.45);
+        const clientY = Math.round(bounds.top + bounds.height * 0.45);
+        const Point = (window as any).OpenSeadragon.Point;
+        const cursorPoint = viewport.pointFromPixel(new Point(clientX - bounds.left, clientY - bounds.top), true);
+
+        return [ false, true ].map((shiftKey) => {
+            const initialZoom = viewport.getZoom();
+            let request: {error: number, factor: number} | undefined;
+            // Inspect the requested anchor before viewport constraints can move it.
+            viewer.addOnceHandler("zoom", ({zoom, refPoint}: {zoom: number, refPoint: {x: number, y: number}}) => {
+                request = {error : Math.hypot(refPoint.x - cursorPoint.x, refPoint.y - cursorPoint.y), factor : zoom / initialZoom};
+            });
+            viewer.canvas.dispatchEvent(new MouseEvent("dblclick", {bubbles : true, cancelable : true, clientX, clientY, shiftKey}));
+            return request;
+        });
+    });
+
+    expect(results[0]?.error).toBeLessThan(0.00001);
+    expect(results[0]?.factor).toBeCloseTo(1.6);
+    expect(results[1]?.error).toBeLessThan(0.00001);
+    expect(results[1]?.factor).toBeCloseTo(1 / 1.6);
+});
+
 test("keeps the zoom and horizontal position while scrolling", async ({page}) => {
     const states = await page.evaluate(async () => {
         const viewer = (document.getElementById("main-viewer") as any).viewer;
