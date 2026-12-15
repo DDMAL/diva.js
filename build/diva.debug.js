@@ -35458,25 +35458,21 @@
           "button, input, select, textarea"
         )
       );
+      const saveButton = this.root.querySelector('button[aria-label="Save view"]');
+      if (saveButton) {
+        controls.push(saveButton);
+      }
       controls.forEach((control) => {
         if (blocked) {
-          control.dataset.divaFilterWasDisabled = control.disabled ? "true" : "false";
+          if (control.dataset.divaFilterWasDisabled === void 0) {
+            control.dataset.divaFilterWasDisabled = control.disabled ? "true" : "false";
+          }
           control.disabled = true;
         } else if (control.dataset.divaFilterWasDisabled !== void 0) {
           control.disabled = control.dataset.divaFilterWasDisabled === "true";
           delete control.dataset.divaFilterWasDisabled;
         }
       });
-      const saveButton = this.root.querySelector('button[aria-label="Save view"]');
-      if (saveButton) {
-        if (blocked) {
-          saveButton.dataset.divaFilterWasDisabled = saveButton.disabled ? "true" : "false";
-          saveButton.disabled = true;
-        } else if (saveButton.dataset.divaFilterWasDisabled !== void 0) {
-          saveButton.disabled = saveButton.dataset.divaFilterWasDisabled === "true";
-          delete saveButton.dataset.divaFilterWasDisabled;
-        }
-      }
       let warning = sidebar.querySelector(".diva-filter-access-warning");
       if (blocked && !warning) {
         warning = document.createElement("p");
