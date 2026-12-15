@@ -1916,15 +1916,16 @@
       viewport.applyConstraints();
     }
     handleDoubleClick(event) {
-      var _a;
       event.preventDefault();
-      const viewport = (_a = this.viewer) == null ? void 0 : _a.viewport;
-      if (!viewport) {
+      const viewer = this.viewer;
+      if (!(viewer == null ? void 0 : viewer.viewport)) {
         return;
       }
+      const viewport = viewer.viewport;
       const zoomBy = event.shiftKey ? ZOOM_OUT_FACTOR : ZOOM_IN_FACTOR;
-      const webPoint = new OpenSeadragon.Point(event.clientX, event.clientY);
-      const viewportPoint = viewport.pointFromPixel(webPoint);
+      const bounds = viewer.container.getBoundingClientRect();
+      const webPoint = new OpenSeadragon.Point(event.clientX - bounds.left, event.clientY - bounds.top);
+      const viewportPoint = viewport.pointFromPixel(webPoint, true);
       const nextZoom = viewport.getZoom() * zoomBy;
       viewport.zoomTo(nextZoom, viewportPoint, false);
       viewport.applyConstraints();
